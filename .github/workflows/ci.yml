@@ -1,0 +1,46 @@
+# Runs on every push and pull request: build, unit tests and a quick simulation without video.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the Rust version of rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Versions
+        run: |
+          rustc --version
+          cargo --version
+          cat /etc/os-release | head -2
+      - name: Build
+        run: cargo build --release --locked
+      - name: Unit tests (solver convergence, parameter file, 30/60/90 s behaviour)
+        run: cargo test --release --locked
+      - name: Quick simulation (CSV and PNG only)
+        run: |
+          ./target/release/plasma_sim --no-video --uq 60 --out results
+          { echo '### Simulation summary'; echo '```'; cat results/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ci-results
+          path: results/
+          if-no-files-found: warn

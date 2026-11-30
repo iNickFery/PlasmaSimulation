@@ -1,0 +1,31 @@
+# plasma_sim 0.2 - parameters (uM, s). Lines: key = number. '#' starts a comment.
+# With calibrate = 1 the program solves env_m, t_off, kc and k_kill from the targets below
+# and writes the result to results/calibrated_params.txt (calibrate = 0 there).
+
+# --- plasma delivery -----------------------------------------------------------
+# All fluxes are kappa x the literature fluxes (acid 0.19, nitrite 0.41, H2O2 0.61 uM/s).
+# kappa depends on your arc (power, flow, geometry): calibrate it to a measured pH curve.
+kappa = 15
+
+# --- chemistry (literature) ----------------------------------------------------
+k1 = 1.1e-9      # NO2- + H2O2 + H+ -> ONOOH, 1.1e3 M^-2 s^-1 (Lukes et al. 2014)
+k_iso = 1.1      # ONOOH -> NO3- + H+, 1/s (pH < 6)
+k_str = 0        # HNO2 stripping by the gas flow, 1/s (0 = off)
+
+# --- arc-water coupling envelope -----------------------------------------------
+# eta = u^a (1-u)^b (t/t_peak)^-m on [t_on, t_off].  a = b = 0.5: vertical edges, rounded top.
+t_on = 30
+t_off = 86.6     # start value; solved so that the kill ends at t_stop
+env_a = 0.5
+env_b = 0.5
+env_m = 2.257    # start value; solved so that ONOOH peaks at t_peak
+t_peak = 60
+t_stop = 90      # the kill hazard has fallen to 1 % of its maximum here
+
+# --- kill law and calibration targets ------------------------------------------
+n_hill = 1       # kill law lambda = k_kill O^n/(O^n+kc^n); n = 1 keeps a true maximum at 60 s
+kc_frac = 1      # kc as a fraction of the maximum ONOOH
+target_logred = 5   # total log10 reduction at 120 s (sets k_kill)
+kc = 3.84e-2     # used only when calibrate = 0
+k_kill = 0.478   # used only when calibrate = 0
+calibrate = 1

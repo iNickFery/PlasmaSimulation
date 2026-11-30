@@ -1,0 +1,69 @@
+# Manual run: Actions tab -> Simulation -> Run workflow.
+# Produces result.csv, the PNG plots, simulation.gif and simulation.mp4 (1080p).
+name: Simulation
+
+on:
+  workflow_dispatch:
+    inputs:
+      speed:
+        description: "Playback speed of the MP4 (1 = real time, a 120 s video; 2 = a 60 s video; 4 = a 30 s video)"
+        default: "2"
+      gif_speed:
+        description: "Playback speed of the GIF (6 keeps the file small; 1 gives a very large GIF)"
+        default: "6"
+      fps:
+        description: "MP4 frame rate (30 or 60)"
+        default: "30"
+      gif:
+        description: "Create simulation.gif"
+        type: boolean
+        default: true
+      mp4:
+        description: "Create simulation.mp4"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  simulate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    env:
+      SPEED: ${{ inputs.speed }}
+      GIF_SPEED: ${{ inputs.gif_speed }}
+      FPS: ${{ inputs.fps }}
+      GIF: ${{ inputs.gif }}
+      MP4: ${{ inputs.mp4 }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the Rust version of rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Build
+        run: cargo build --release --locked
+      - name: Unit tests
+        run: cargo test --release --locked
+      - name: Install ffmpeg (for the MP4 video)
+        if: ${{ inputs.mp4 }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Simulate
+        run: |
+          options=(--speed "$SPEED" --gif-speed "$GIF_SPEED" --fps "$FPS" --out results)
+          if [ "$GIF" != "true" ]; then options+=(--no-gif); fi
+          if [ "$MP4" != "true" ]; then options+=(--no-mp4); fi
+          ./target/release/plasma_sim "${options[@]}"
+      - name: Show the summary
+        run: |
+          { echo '### Simulation summary'; echo '```'; cat results/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulation-results
+          path: results/
+          if-no-files-found: warn
+          retention-days: 90

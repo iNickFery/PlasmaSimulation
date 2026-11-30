@@ -1,0 +1,23 @@
+# Model parameters. Units: umol/L (uM) and seconds.
+# Lines marked [lit] come from published papers, lines marked [fit] are tuned to the
+# observed 30 s / 60 s / 90 s behaviour and must be calibrated with your own data.
+
+ka_hno2 = 446.7    # [lit-common] pKa(HNO2) 3.35 (not re-verified)
+ka_o    = 0.158    # [lit] pKa(ONOOH) 6.8, Koppenol et al. 1992
+k1      = 1.1e-9   # [lit] 1.1e3 M^-2 s^-1, Lukes et al., PSST 23, 015019 (2014), pH 3.3
+k_iso   = 1.1      # [lit] ONOOH -> NO3-, 1.11 s^-1, Molina/Kissner/Koppenol, Dalton Trans. 2013
+k_dis   = 1.34e-5  # [lit-common] 2 HNO2 disproportionation, 13.4 M^-1 s^-1 (not re-verified)
+k_p     = 1e-3     # [lit] H2O2 is stable in PAW for hours
+q_h     = 0.19     # [lit-derived] pH 6.15 -> 3.55 in 25 min (gliding arc, E. coli study)
+q_n     = 0.41     # [lit] 4.1e-7 M/s nitrite generation (upper bound)
+q_p     = 0.61     # [lit-derived] 0.92 mM H2O2 in 25 min (gliding arc)
+
+t_on    = 30.0     # [obs] kill window opens
+t_off   = 90.0     # [obs] kill window closes
+t_pk    = 60.0     # [obs] centre of the optional gaussian
+w       = 0.4      # [fit] width of the window edges (s)
+amp     = 0.0      # [fit] optional extra H2O2 gaussian, 0 = off
+tau     = 14.0     # [fit]
+kc      = 2e-6     # [fit] Hill threshold for ONOOH (uM); sets how abrupt the onset at 30 s is
+n_hill  = 2        # [fit]
+k_kill  = 0.25     # [fit] max kill rate (1/s); about 5 log10 over the 30-90 s window

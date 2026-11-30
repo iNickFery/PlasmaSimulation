@@ -1,0 +1,22 @@
+[package]
+name = "plasma_sim"
+version = "0.2.0"
+edition = "2021"
+description = "Mechanistic kinetics of plasma-activated water (gliding arc, air): pH, ONOOH, E. coli inactivation, uncertainty analysis, closed-form formula and 3-D film"
+
+[dependencies]
+ab_glyph = "0.2"
+gif = "0.12"
+image = { version = "0.24", default-features = false, features = ["png"] }
+# plotters is no longer used; it stays only so that Cargo.lock (--locked) remains valid.
+plotters = { version = "0.3.7", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "line_series", "histogram", "errorbar", "svg_backend", "ab_glyph"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+
+[profile.test]
+opt-level = 3
